@@ -1,0 +1,17 @@
+[package]
+name = "othersky-away"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[dependencies]
+othersky-core = { path = "../core" }
+othersky-desktops = { path = "../desktops" }
+anyhow = "1"
+futures-util = "0.3"
+tokio = { version = "1", features = ["rt", "time", "sync", "macros"] }
+wayland-backend = "0.3"
+wayland-client = "0.31"
+wayland-scanner = "0.31"
+x11rb = "0.13"
+zbus = { version = "6.10", default-features = false, features = ["tokio", "proxy"] }

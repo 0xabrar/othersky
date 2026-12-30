@@ -1,0 +1,34 @@
+[package]
+name = "othersky"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[workspace]
+members = ["crates/*"]
+
+[dependencies]
+othersky-away = { path = "crates/away" }
+othersky-core = { path = "crates/core" }
+othersky-desktops = { path = "crates/desktops" }
+othersky-engine = { path = "crates/engine" }
+othersky-hands = { path = "crates/hands" }
+othersky-ink = { path = "crates/ink" }
+othersky-portal = { path = "crates/portal" }
+othersky-shortcuts = { path = "crates/shortcuts" }
+othersky-wlr = { path = "crates/wlr" }
+rune = { git = "https://github.com/anomalyco/rune", rev = "03631c81db240bbea7229d1ee184d46a335c5e6a", default-features = false, features = ["x11","wgsl-compiler","svg","text-edit","layer-effects"] }
+# Linux host calls PaintState::set_suppress_under_punch, gated by this feature on Unix.
+rune-runtime = { git = "https://github.com/anomalyco/rune", rev = "03631c81db240bbea7229d1ee184d46a335c5e6a", default-features = false, features = ["test-helpers"] }
+x11rb = { version = "0.13", features = ["xtest", "xinput", "randr", "shape", "xfixes"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+anyhow = "1"
+xkeysym = "0.2"
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+debug = 0
+strip = true

@@ -1,0 +1,18 @@
+[package]
+name = "othersky-account"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[dependencies]
+othersky-core = { path = "../core" }
+anyhow = "1"
+base64 = "0.22"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+serde = { version = "1", features = ["derive"] }
+ring = "0.17"
+serde_json = "1"
+sha2 = "0.10"
+tokio = { version = "1", features = ["io-util", "macros", "net", "rt-multi-thread", "sync", "time"] }
+tokio-util = { version = "0.7", features = ["rt"] }
+uuid = { version = "1", features = ["v4"] }

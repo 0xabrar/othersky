@@ -1,0 +1,20 @@
+[package]
+name = "othersky-link"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[dependencies]
+othersky-core = { path = "../core" }
+anyhow = "1"
+async-trait = "0.1"
+bytes = "1"
+earshot = "2.0.0"
+openh264 = "0.9"
+openh264-sys2 = "0.9"
+opus = "0.3"
+rtc = "0.21.4"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "sync", "time"] }
+tokio-util = { version = "0.7", features = ["rt"] }
+webrtc = "0.21.4"

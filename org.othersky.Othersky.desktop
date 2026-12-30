@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Othersky
+Comment=Talk to your computer, and let it help
+Icon=othersky
+Exec=othersky
+Terminal=false
+Categories=Utility;
+StartupNotify=false

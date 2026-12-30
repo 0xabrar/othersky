@@ -1,0 +1,10 @@
+[package]
+name = "othersky-desktops"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[dependencies]
+othersky-core = { path = "../core" }
+serde_json = "1"
+x11rb = "0.13"

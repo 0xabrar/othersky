@@ -1,0 +1,19 @@
+[package]
+name = "othersky-wake"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[dependencies]
+anyhow = "1"
+bzip2-rs = "0.1"
+earshot = "2.0.0"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
+rustfft = "6.4"
+sha2 = "0.10"
+tar = "0.4"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "sync", "time"] }
+tokio-util = { version = "0.7", features = ["rt"] }
+tract-onnx = "0.22"
+prost = "0.11"
+tempfile = "3"

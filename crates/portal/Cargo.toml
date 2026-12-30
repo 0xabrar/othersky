@@ -1,0 +1,15 @@
+[package]
+name = "othersky-portal"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[dependencies]
+othersky-core = { path = "../core" }
+othersky-desktops = { path = "../desktops" }
+ashpd = { version = "0.14", features = ["remote_desktop", "screencast"] }
+futures-util = "0.3"
+tokio = { version = "1", features = ["rt", "time", "sync", "macros"] }
+tokio-util = "0.7"
+zbus = { version = "6.10", default-features = false, features = ["tokio"] }
+othersky-wlr = { path = "../wlr" }

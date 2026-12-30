@@ -1,0 +1,29 @@
+[package]
+name = "othersky-shortcuts"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[dependencies]
+othersky-core = { path = "../core" }
+othersky-desktops = { path = "../desktops" }
+anyhow = "1"
+ashpd = { version = "0.14", features = ["global_shortcuts"] }
+bitflags = "2"
+futures-util = "0.3"
+glob = "0.3"
+knuffel = { version = "3", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+shlex = "2"
+tempfile = "3"
+tokio = { version = "1", features = ["rt", "time", "sync", "macros"] }
+wayland-backend = "0.3"
+wayland-client = "0.31"
+wayland-scanner = "0.31"
+x11rb = { version = "0.13", features = ["xinput"] }
+xkeysym = "0.2"
+zbus = { version = "6.10", default-features = false, features = ["tokio", "proxy"] }
+
+[dev-dependencies]
+x11rb = { version = "0.13", features = ["xtest"] }

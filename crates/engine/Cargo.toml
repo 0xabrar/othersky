@@ -1,0 +1,25 @@
+[package]
+name = "othersky-engine"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[dependencies]
+othersky-core = { path = "../core" }
+othersky-desktops = { path = "../desktops" }
+othersky-portal = { path = "../portal" }
+anyhow = "1"
+othersky-account = { path = "../account" }
+othersky-hands = { path = "../hands" }
+othersky-ink = { path = "../ink" }
+othersky-link = { path = "../link" }
+othersky-planner = { path = "../planner" }
+othersky-senses = { path = "../senses" }
+othersky-wake = { path = "../wake" }
+othersky-wire = { path = "../wire" }
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "sync", "time"] }
+tokio-util = { version = "0.7", features = ["rt"] }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["test-util"] }
