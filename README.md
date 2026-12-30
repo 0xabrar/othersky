@@ -94,7 +94,9 @@ Share one screen and ask for help by voice or text. Skydive can point things out
 
 ## Privacy
 
-othersky is an unofficial client. While you share, your screen and unmuted microphone audio go directly to OpenAI. Logging is off by default. `--log-words` saves conversation text locally.
+othersky is an unofficial client. While you share, your screen and unmuted microphone audio go directly to OpenAI. See [OpenAI’s privacy policy](https://openai.com/policies/privacy-policy/).
+
+Logging is off by default. `--log-words` saves conversation text locally.
 
 [Terminal protection varies by desktop](docs/scenarios.md#terminal-protection). othersky can't recognize terminals embedded in other apps. Screen readers can't read othersky's own windows yet.
 
