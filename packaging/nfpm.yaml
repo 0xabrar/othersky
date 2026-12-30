@@ -1,0 +1,87 @@
+name: othersky
+arch: amd64
+platform: linux
+version: ${VERSION}
+release: "1"
+section: utils
+priority: optional
+maintainer: &maintainer Othersky <0xabrar@users.noreply.github.com>
+description: Linux desktop client for OpenAI's Skydive
+homepage: https://github.com/0xabrar/othersky
+license: MIT
+archlinux:
+  packager: *maintainer
+
+contents:
+  - src: target/release/othersky
+    dst: /usr/bin/othersky
+    file_info:
+      mode: 0755
+  - src: org.othersky.Othersky.desktop
+    dst: /usr/share/applications/org.othersky.Othersky.desktop
+  - src: assets/othersky.png
+    dst: /usr/share/icons/hicolor/512x512@2/apps/othersky.png
+  - src: target/DEPENDENCIES.txt
+    dst: /usr/share/licenses/othersky/DEPENDENCIES.txt
+  - src: LICENSE
+    dst: /usr/share/licenses/othersky/LICENSE
+  - src: THIRD_PARTY.md
+    dst: /usr/share/licenses/othersky/THIRD_PARTY.md
+  - src: assets/*-OFL.txt
+    dst: /usr/share/licenses/othersky/assets/
+  - src: crates/shortcuts/src/xx-hotkey-v1.xml
+    dst: /usr/share/licenses/othersky/crates/shortcuts/src/xx-hotkey-v1.xml
+
+overrides:
+  deb:
+    depends:
+      - libc6 (>= 2.39)
+      - libgcc-s1
+      - libstdc++6
+      - libopus0
+      - libpipewire-0.3-0
+      - libpulse0
+      - libxkbcommon0
+      - libxkbcommon-x11-0
+      - libwayland-client0
+      - libxcb1
+      - libx11-6
+      - libvulkan1
+      - pulseaudio-utils
+      - espeak-ng
+      - xdg-utils
+      - util-linux
+  rpm:
+    depends:
+      - glibc >= 2.39
+      - libgcc
+      - libstdc++
+      - opus
+      - pipewire-libs
+      - pulseaudio-libs
+      - libxkbcommon
+      - libxkbcommon-x11
+      - libwayland-client
+      - libxcb
+      - libX11
+      - vulkan-loader
+      - pulseaudio-utils
+      - espeak-ng
+      - xdg-utils
+      - util-linux-core
+  archlinux:
+    depends:
+      - glibc>=2.39
+      - gcc-libs
+      - opus
+      - libpipewire
+      - libpulse
+      - libxkbcommon
+      - libxkbcommon-x11
+      - wayland
+      - libxcb
+      - libx11
+      - vulkan-icd-loader
+      - espeak-ng
+      - xdg-utils
+      - util-linux

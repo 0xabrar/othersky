@@ -1,0 +1,73 @@
+name: Linux packages
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake g++ pkg-config libclang-dev libopus-dev \
+            libpipewire-0.3-dev libpulse-dev libxkbcommon-dev desktop-file-utils
+          rustup default stable
+          curl -fLsS --retry 3 -o nfpm.tar.gz https://github.com/goreleaser/nfpm/releases/download/v2.49.2/nfpm_2.49.2_Linux_x86_64.tar.gz
+          echo '494554fc9105c0bcea5c5e8e6cb9b4ac155ff5b22f27501c9e9e8d8803ca1c15  nfpm.tar.gz' | sha256sum -c -
+          tar -xzf nfpm.tar.gz -C "$RUNNER_TEMP" nfpm
+          curl -fLsS --retry 3 -o about.tar.gz https://github.com/EmbarkStudios/cargo-about/releases/download/0.9.3/cargo-about-0.9.3-x86_64-unknown-linux-musl.tar.gz
+          echo '3ad1e94ea1e63d69d1961f4fb15ccbbe9575d906111f96d2cb4dce6df48f71b4  about.tar.gz' | sha256sum -c -
+          tar -xzf about.tar.gz -C "$RUNNER_TEMP" --strip-components=1 --wildcards '*/cargo-about'
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Build and package
+        run: |
+          cargo build --locked --release -p othersky
+          python3 packaging/notices.py > target/DEPENDENCIES.txt
+          cargo-about generate --locked -c packaging/about.toml packaging/licenses.hbs >> target/DEPENDENCIES.txt
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            packaging/package.sh "$GITHUB_REF_NAME"
+          else
+            packaging/package.sh
+          fi
+      - name: Check the Ubuntu install
+        run: |
+          sudo apt-get install -y ./target/packages/*/*.deb
+          desktop-file-validate /usr/share/applications/org.othersky.Othersky.desktop
+          cmp /usr/bin/othersky target/release/othersky
+          sudo apt-get remove -y othersky
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: othersky-linux
+          path: target/packages/
+          if-no-files-found: error
+          compression-level: 0
+
+  draft:
+    if: github.event_name == 'push' && github.event.created
+    needs: build
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: othersky-linux
+          path: packages
+      - name: Create a draft for review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "packages/${GITHUB_REF_NAME#v}"
+          sha256sum -c SHA256SUMS
+          flags=()
+          if [[ "${GITHUB_REF_NAME%%+*}" == *-* ]]; then flags+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --draft "${flags[@]}" --generate-notes SHA256SUMS othersky*
