@@ -1,0 +1,12 @@
+{
+  "private": true,
+  "scripts": {
+    "draw": "node draw.mjs node_modules/@fontsource/shantell-sans/files"
+  },
+  "devDependencies": {
+    "@fontsource/shantell-sans": "5.3.1",
+    "opentype.js": "2.0.2",
+    "roughjs": "4.6.6",
+    "wawoff2": "2.0.1"
+  }
+}
