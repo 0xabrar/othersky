@@ -77,6 +77,26 @@ fn notice(todo: &[Do]) -> Option<&str> {
 }
 
 #[test]
+fn retry_checks_the_saved_login_without_opening_the_browser() {
+    let mut s = Run::new(Desktop::X11);
+    s.event(Event::Account(Account::Unavailable));
+    let actions = s.give(I::Refresh);
+    assert!(
+        actions
+            .iter()
+            .any(|a| matches!(a, Do::Account(Account::Checking)))
+    );
+    assert!(
+        actions
+            .iter()
+            .any(|a| matches!(a, Do::Tell(Intent::Refresh)))
+    );
+    assert!(told(&actions).is_empty());
+    s.event(Event::Account(Account::SignedIn("Signed in".into())));
+    assert!(told(&s.give(I::Refresh)).is_empty());
+}
+
+#[test]
 fn the_device_says_who_clicked_stop() {
     let mut s = Run::on(Desktop::Gnome);
     s.now += ms(60_000);

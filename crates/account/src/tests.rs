@@ -68,6 +68,14 @@ async fn fake(replies: Vec<(&'static str, Value)>) -> Fake {
             if status == "slow" {
                 tokio::time::sleep(Duration::from_secs(2)).await;
             }
+            if status == "truncated" {
+                reader
+                    .get_mut()
+                    .write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 100\r\n\r\n{")
+                    .await
+                    .unwrap();
+                continue;
+            }
             if body["id_token"] == "sign" {
                 let mut claims =
                     issuer::claims(&issuer, issuer::CLIENT, &seen.lock().unwrap()["nonce"]);
@@ -142,6 +150,21 @@ fn browser(f: &mut Fake, extra: &'static str) {
         write!(stream, "GET /auth/callback?state={state}&code=fake-code{extra} HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n").unwrap();
         true
     });
+}
+
+#[tokio::test]
+async fn sign_in_selects_the_signing_key_when_an_encryption_key_shares_its_id() {
+    let mut keys = issuer::jwks();
+    keys["keys"]
+        .as_array_mut()
+        .unwrap()
+        .insert(0, json!({"kid":"local","kty":"RSA","use":"enc"}));
+    let mut f = fake(vec![("200 OK", grant()), ("200 OK", keys)]).await;
+    browser(&mut f, "");
+    f.accounts
+        .sign_in(CancellationToken::new(), |_| {})
+        .await
+        .unwrap();
 }
 
 #[tokio::test]
@@ -603,6 +626,27 @@ async fn failed_refresh_reports_expiry_without_private_details() {
 }
 
 #[tokio::test]
+async fn an_interrupted_refresh_can_be_retried_without_signing_in() {
+    let f = fake(vec![
+        ("truncated", Value::Null),
+        (
+            "200 OK",
+            json!({"access_token":"recovered","expires_in":3600}),
+        ),
+    ])
+    .await;
+    let a = &f.accounts;
+    a.save(Some(&Login {
+        expires_at: 1,
+        refresh_token: Some("first".into()),
+        ..fixture()
+    }))
+    .unwrap();
+    assert_eq!(a.status().await, Account::Unavailable);
+    assert!(matches!(a.status().await, Account::SignedIn(_)));
+}
+
+#[tokio::test]
 async fn refresh_rejects_a_changed_subject() {
     let mut changed = grant();
     changed["claims"] = json!({"sub":"other"});
@@ -663,35 +707,41 @@ async fn an_invalid_grant_restarts_with_the_same_client_and_an_array_audience() 
 
 #[tokio::test]
 async fn key_outage_during_refresh_keeps_rotation_without_accepting_unverified_access() {
-    let mut f = fake(vec![
-        ("200 OK", grant()),
+    for keys in [
         ("503 Down", Value::Null),
-        (
-            "200 OK",
-            json!({"access_token":"verified","expires_in":3600}),
-        ),
-    ])
-    .await;
-    f.auth
-        .lock()
-        .unwrap()
-        .insert("nonce".into(), "fixture".into());
-    let a = &f.accounts;
-    a.save(Some(&Login {
-        expires_at: 1,
-        refresh_token: Some("initial".into()),
-        ..fixture()
-    }))
-    .unwrap();
-    let (first, waiting) = tokio::join!(biased; a.token(), a.token());
-    assert_eq!(first.unwrap_err(), Refusal::Offline);
-    assert_eq!(waiting.unwrap().access_token(), "verified");
-    assert_eq!(a.login().unwrap().refresh_token.as_deref(), Some("rotate"));
-    f.requests.recv().await.unwrap();
-    f.requests.recv().await.unwrap();
-    let request = f.requests.recv().await.unwrap();
-    let body: Value = serde_json::from_str(request.split_once("\r\n\r\n").unwrap().1).unwrap();
-    assert_eq!(body["refresh_token"], "rotate");
+        ("200 OK", json!({"keys":[]})),
+        ("200 OK", json!({"keys":[{"kid":"previous"}]})),
+    ] {
+        let mut f = fake(vec![
+            ("200 OK", grant()),
+            keys,
+            (
+                "200 OK",
+                json!({"access_token":"verified","expires_in":3600}),
+            ),
+        ])
+        .await;
+        f.auth
+            .lock()
+            .unwrap()
+            .insert("nonce".into(), "fixture".into());
+        let a = &f.accounts;
+        a.save(Some(&Login {
+            expires_at: 1,
+            refresh_token: Some("initial".into()),
+            ..fixture()
+        }))
+        .unwrap();
+        let (first, waiting) = tokio::join!(biased; a.token(), a.token());
+        assert_eq!(first.unwrap_err(), Refusal::Offline);
+        assert_eq!(waiting.unwrap().access_token(), "verified");
+        assert_eq!(a.login().unwrap().refresh_token.as_deref(), Some("rotate"));
+        f.requests.recv().await.unwrap();
+        f.requests.recv().await.unwrap();
+        let request = f.requests.recv().await.unwrap();
+        let body: Value = serde_json::from_str(request.split_once("\r\n\r\n").unwrap().1).unwrap();
+        assert_eq!(body["refresh_token"], "rotate");
+    }
 }
 
 #[tokio::test]

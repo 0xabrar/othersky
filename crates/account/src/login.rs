@@ -84,11 +84,16 @@ impl Accounts {
                 "refresh_token": refresh_token,
             }));
         let response = request.send().await.map_err(|_| Refusal::Offline)?;
-        if response.status().is_server_error() || response.status() == StatusCode::TOO_MANY_REQUESTS
+        let status = response.status();
+        if status.is_client_error()
+            && !matches!(
+                status,
+                StatusCode::REQUEST_TIMEOUT | StatusCode::TOO_MANY_REQUESTS
+            )
         {
-            return Err(Refusal::Offline);
+            return Err(Refusal::Expired);
         }
-        let data = checked(Ok(response)).await.map_err(|_| Refusal::Expired)?;
+        let data = checked(Ok(response)).await.map_err(|_| Refusal::Offline)?;
         let expires_at = expiration(&data).map_err(|_| Refusal::Expired)?;
         let access = field(&data, "access_token").ok_or(Refusal::Expired)?;
         if let Some(token) = field(&data, "refresh_token") {

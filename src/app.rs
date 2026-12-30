@@ -373,12 +373,18 @@ impl App {
                     self.push(Do::Hover(false))
                 }
             }
-            Input::Account => self.tell(match self.account {
-                Account::SignedIn(_) => Intent::SignOut,
-                Account::SigningIn => Intent::CancelSignIn,
-                _ => Intent::SignIn,
-            }),
-            Input::Refresh => self.tell(Intent::Refresh),
+            Input::Account => match self.account {
+                Account::SignedIn(_) => self.tell(Intent::SignOut),
+                Account::SigningIn => self.tell(Intent::CancelSignIn),
+                Account::SignedOut | Account::Expired => self.tell(Intent::SignIn),
+                Account::Checking | Account::Unavailable => {}
+            },
+            Input::Refresh => {
+                if self.account == Account::Unavailable {
+                    self.event(Event::Account(Account::Checking));
+                }
+                self.tell(Intent::Refresh)
+            }
             Input::Changed(next) => self.change(*next),
             Input::Phrased => self.apply_now(true),
             Input::Placed(place) => {

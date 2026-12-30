@@ -98,10 +98,10 @@ impl Accounts {
         if login.expired(0)
             && let Err(error) = self.token().await
         {
-            return if error == Refusal::SignIn {
-                Account::SignedOut
-            } else {
-                Account::Expired
+            return match error {
+                Refusal::SignIn => Account::SignedOut,
+                Refusal::Expired => Account::Expired,
+                _ => Account::Unavailable,
             };
         }
         Account::SignedIn("Signed in".into())

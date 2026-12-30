@@ -72,15 +72,17 @@ impl Accounts {
         let keys = super::login::checked(request.send().await)
             .await
             .context(KeysUnavailable)?;
-        let key = keys["keys"]
+        let keys = keys["keys"]
             .as_array()
-            .and_then(|keys| {
-                keys.iter().find(|k| {
-                    k["kid"] == kid
-                        && k["kty"] == "RSA"
-                        && k.get("use").is_none_or(|v| v == "sig")
-                        && k.get("alg").is_none_or(|v| v == "RS256")
-                })
+            .filter(|keys| keys.iter().any(|k| k["kid"] == kid))
+            .context(KeysUnavailable)?;
+        let key = keys
+            .iter()
+            .find(|k| {
+                k["kid"] == kid
+                    && k["kty"] == "RSA"
+                    && k.get("use").is_none_or(|v| v == "sig")
+                    && k.get("alg").is_none_or(|v| v == "RS256")
             })
             .ok_or_else(invalid)?;
         let components = RsaPublicKeyComponents {

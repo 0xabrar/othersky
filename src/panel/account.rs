@@ -4,6 +4,7 @@ pub(super) fn account(s: &Panel, p: Palette) -> (El, f32) {
         Account::Checking => ("Checking sign-in…", ""),
         Account::SignedOut => ("Sign in to start Othersky.", "Sign in"),
         Account::Expired => ("Your sign-in expired. Sign in again.", "Sign in"),
+        Account::Unavailable => ("Couldn’t check sign-in.", "Retry"),
         Account::SigningIn => ("Finish signing in in your browser.", "Cancel"),
         Account::SignedIn(name) => (name.as_str(), "Sign out"),
     };
@@ -24,7 +25,9 @@ pub(super) fn account(s: &Panel, p: Palette) -> (El, f32) {
                         .wrap(),
                 ),
         );
-    if !action.is_empty() {
+    if s.account == Account::Unavailable {
+        row_ = row_.child(button(p, action, |s| s.send(Msg::Refresh)));
+    } else if !action.is_empty() {
         row_ = row_.child(button(p, action, |s| s.send(Msg::Account)));
     }
     let mut root = col().w(388.).child(group(p).child(row_));

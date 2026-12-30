@@ -103,6 +103,7 @@ pub enum Account {
     SignedOut,
     SigningIn,
     SignedIn(String),
+    Unavailable,
     Expired,
 }
 
