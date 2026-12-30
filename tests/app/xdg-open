@@ -1,0 +1,24 @@
+#!/usr/bin/python3
+"""Only the fixture's authorization endpoint and its local callback."""
+import os
+import sys
+from http.client import HTTPConnection
+from urllib.parse import urlsplit
+
+base = os.environ['OTHERSKY_PRETEND']
+if not sys.argv[1].startswith(base + '/oauth/authorize?'):
+    sys.exit(1)
+url = sys.argv[1]
+for _ in range(2):
+    u = urlsplit(url)
+    if u.scheme != 'http' or u.hostname not in ('127.0.0.1', 'localhost') or not u.port:
+        sys.exit(1)
+    conn = HTTPConnection('127.0.0.1', u.port, timeout=5)
+    conn.request('GET', u.path + '?' + u.query)
+    response = conn.getresponse()
+    response.read()
+    url = response.getheader('Location')
+    conn.close()
+if response.status == 200:
+    open(os.path.join(os.environ["HOME"],"approved"), "x").close()
+sys.exit(response.status != 200)
