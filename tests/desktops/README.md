@@ -1,30 +1,75 @@
-# Testing on real desktops
+# End-to-end desktop tests
 
-This guide is for an agent on a virtual machine. You run one desktop, use othersky the way a person would, and look at what happens.
+**Test the build under review.** Use the current checkout, including the changes being verified. For a release, use the nominated candidate or tag. Build the app and test peer from the same source in a disposable VM. Record the commit and any local changes.
 
-Most of othersky has ordinary tests, and they come first:
+For login changes, start with [sign-in checks](#sign-in-and-account-changes). For desktop changes, start with [the setup for your desktop](#choose-a-desktop). Run the [shared scenarios](#scenarios) and the relevant checks below. Keep one report per build. Only mark a check passed if you observed it on that build.
 
-| Tests | Run |
+## Choose a guide
+
+| Area | Instructions |
 |---|---|
-| The code | `cargo test --release --workspace` |
-| The whole app on X11 | [tests/app/run.sh](../app/README.md) |
-| All of that, and each part on a private display | [tests/x11.sh](../x11.sh) |
+| Screen privacy | [Display selection, cropping, clicks and unplugging](screens.md#screen-selection) |
+| Permission dialogs | [Consent, stale grants and other applications](screens.md#permission-dialogs) |
+| Settings and reconnects | [Thinking, drafts, interruptions and retries](reconnects.md) |
+| Network interruptions | [Offline intervals, packet loss and TCP fallback](resilience.md#network-interruptions) |
+| Desktop services | [Portal, shell, recorder and compositor](resilience.md#desktop-services) |
+| Long sessions | [Eight-hour schedule and measurements](resilience.md#long-sessions) |
+| System integration | [Sleep, users, startup and input](system.md) · [Packages and upgrades](../../packaging/README.md#before-publishing) |
+| Audio recovery | [Remove devices, change routes and restart audio](resilience.md#audio-recovery) |
 
-This guide covers what those can't, such as a real lock screen, a monitor that goes away, or two apps side by side. If you find a way to turn a scenario into an ordinary test, do that and take it out of here.
+Use [Everyday checks](EVERYDAY.md) for prepared scenes, [Whole app on X11](../app/README.md) for scripted conversations and the [verification skill](../../.agents/skills/verify-othersky/SKILL.md) for X11 proof and feature walkthroughs.
 
-## Rules
+## Choose a desktop
 
-- Use a virtual machine that is only for testing. Never use a person's own computer, not even a hidden screen on it.
-- Skydive is always the pretend one from `crates/pretend`. Never use a real account, microphone or password.
-- Start the pretend Skydive before the desktop, because othersky may open at login. If othersky ever shows a sign-in code, it's talking to the real service, so stop at once.
-- Use the desktop's default settings, and a new temporary home folder for each session.
-- Install the build with `./install.py`, as a person would.
-- The person's mouse and keyboard come from a separate input device, never through othersky.
-- Let the mouse rest for a second before each click. A click right after a move can hide a bug.
-- Look at every picture yourself before you call something a pass.
-- A check that can't fail proves nothing. For a fix, show the failure before and the pass after.
-- Run nothing else on the machine while you measure time, and never lock the screen during another test.
-- When you're done, stop your sessions. Touch no process that isn't yours.
+[X11](x11.md) · [GNOME](gnome.md) · [KDE Plasma](kde.md) · [Sway](sway.md) · [Hyprland](hyprland.md) · [Niri](niri.md) · [Nested VM](inner.md)
+
+For a new desktop, record its version, capture method, input backend, display geometry, session type and permission mechanism. Implement the [shared commands](#one-script-per-desktop) or map them to equivalent tools in a desktop guide. Document missing capabilities before reporting results. A synthetic sleep signal cannot prove a complete suspend and resume.
+
+## Run a session
+
+1. Record the source revision, app build, test peer version, desktop and display layout. Use a fresh temporary home and the local test peer. Stop if a real sign-in screen appears. Never use a personal desktop, real account or physical microphone.
+2. Follow the platform setup and start procedure. Keep proof outside the temporary home. Wait for the local peer’s `open` and first decoded `frame` before sending input. Check that the initial display marker matches.
+3. Validate the target with a known click. For X11 with the standard 1280×720 peer picture, after [Launch](../../.agents/skills/verify-othersky/SKILL.md#launch), use the following.
+
+```sh
+"$skill/doctor.sh"
+x11 shot "$proof/before.png"
+printf '%s\n' '[{"id":"control","ok":true,"command":{"type":"computer.click","x":640,"y":396}}]' > "$proof/control.json"
+x11 skydive "$proof/control.json"
+x11 seen
+```
+
+4. Check for one press at (960, 594) on the standard 1920×1080 target. On other displays use the actual decoded dimensions and target geometry. Separate the independent mouse from the peer. If the control fails, repair the setup before drawing conclusions.
+5. Run the relevant cases. Capture the receiving window’s event log, peer timestamps and before/after pictures. Check the saved preference again after relaunch. Use synthetic content only.
+6. Copy evidence before cleanup. On X11 run `"$skill/proof.py" "$home" "$proof"`. On every desktop run the matching `stop` command, including after a failure. Restore only the isolated resources you changed.
+
+## Report a result
+
+Record one row per case and desktop. Report passed, partial, failed, unverified or inapplicable. Include the revision, environment, exact action, expected outcome, observed measurements and proof location. If a fixture is missing, say which observation was unavailable. Preserve individual failures even when the rest of a sequence passes.
+
+## Sign-in and account changes
+
+On a disposable VM with the [X11 prerequisites](../app/README.md) and cached dependencies, run the account checks and the app scenes from the checkout root. Use only the local test issuer and temporary accounts.
+
+```sh
+cargo test --locked -p othersky-account
+tests/app/run.sh account expired used stop-connecting stop-checking listen
+```
+
+Check the account tests for sign-out, stale callbacks, occupied ports, expired login, refresh retry and missing credentials. Record each app scene separately. The `account` scene opens Settings while connected. Check a second sign-in separately in the same app process.
+
+1. Follow [Launch](../../.agents/skills/verify-othersky/SKILL.md#launch) on X11. Stop at the first `approved` marker with sharing off. Hover over the cloud, locate the sliders icon on the **Off** bar and open Settings → Account. Verify that **Sign out** is available.
+2. Verify that the empty `approved` file belongs to this disposable test home. Rename it to `first-approval` in that directory. The [test browser](../app/xdg-open) needs the original name free for the next callback. Leave the app’s account files alone.
+3. Click **Sign out**. Require **Sign in** and no new session. Click **Sign in** once. Within 15 seconds, require a new `approved` marker and **Sign out**. Keep the same process open throughout.
+4. Close Settings, start sharing and wait for the peer to open and receive a frame. Stop sharing. Record the two approvals, visible button states and session outcome. Never record tokens, callback URLs or account details. Stop the disposable session.
+
+The local issuer verifies the client flow. It cannot establish live service availability.
+
+## Input variations
+
+- Repeat drawing at default and Fastest. After typing, scroll and click at the same point without moving the mouse.
+- On Niri, start a fresh session for the first relative move as well as for the first click. On X11 move into the display edge and check for clamping. On Hyprland repeat the grid at 100% and 150%.
+- On GNOME switch from settings into typing and back. Check focus and draft retention. On X11 let a test application claim a saved shortcut before relaunch. Verify the conflict notice and the original owner’s binding.
 
 ## One script per desktop
 
@@ -123,8 +168,4 @@ Each one says what to do and what has to happen. A desktop's page says which one
 ## How much to run
 
 - **After a change:** scenarios 2, 3, 7, 10, 16, 17, 20, 21, 23, 28 and 32, and everything the change touches. Do it on each desktop the change reaches.
-- **Before a merge that touches several desktops:** everything, on all six.
-
-## Report
-
-Write one table with the scenario, pass, fail or not possible here, and one line on what you saw. Name the commit and the versions of the desktop, and link the pictures you looked at. Say what is a limit of the machine and what is a bug in othersky. For a bug, give the cause with its file and line.
+- Before merging a change that affects several desktops, run every numbered scenario on all six. Add the [extended checks](#choose-a-guide) relevant to the change.

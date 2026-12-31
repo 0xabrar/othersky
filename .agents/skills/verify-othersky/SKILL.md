@@ -105,6 +105,10 @@ ls "$proof"
 
 `stop` ends the private desktop and everything in it. The home folder stays in `/tmp`, so you can still look. Stop after a failed run too. Never stop anything by its name.
 
+## Extended desktop checks
+
+Use the [guide index](../../../tests/desktops/README.md#choose-a-guide) for display privacy, consent, reconnects, network failure, audio, service recovery, long sessions and system integration. Run the relevant steps after the control click. Copy the evidence before stopping the test session.
+
 ## Features
 
 [features/README.md](features/README.md) lists what a person can do, with exact steps. Rarer things, such as locking, unplugging a screen or a second desktop, are in [tests/desktops](../../../tests/desktops/README.md#scenarios).

@@ -22,6 +22,8 @@ Test one part while you work, such as `cargo test --release -p othersky-engine`.
 
 To see for yourself that something works, use the [verify-othersky](.agents/skills/verify-othersky/SKILL.md) skill.
 
+For a desktop change, start with the [end-to-end test plan](tests/desktops/README.md#choose-a-guide). Choose the matching checks and a disposable VM. Follow the [report format](tests/desktops/README.md#report-a-result). A missing test fixture leaves that observation unverified.
+
 ## Where things are
 
 | Path | What it does |
