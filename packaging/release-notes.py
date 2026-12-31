@@ -1,3 +1,4 @@
+import os
 import re
 import sys
 from pathlib import Path
@@ -20,15 +21,34 @@ def package(suffix):
 archive = package(".tar.gz")
 if len(files) != 4:
     sys.exit("Expected four release downloads")
-print(f"""## Verify your download
+print("""## Verify your download
 
-You need x86-64 Linux with glibc 2.39 or newer. Download the package for your system and `SHA256SUMS` from this release into an empty folder. Run this command there.
+You need x86-64 Linux with glibc 2.39 or newer. Download the package for your system and `SHA256SUMS` from this release into an empty folder.
+""")
+if os.getenv("GITHUB_EVENT_NAME") == "push" and os.getenv("GITHUB_REF_TYPE") == "tag":
+    repo = os.environ["GITHUB_REPOSITORY"]
+    print(f"""### GitHub build attestation
+
+To verify that GitHub Actions built these files from [this commit](https://github.com/{repo}/commit/{os.environ["GITHUB_SHA"]}), use the [GitHub CLI](https://cli.github.com/) in that folder.
+
+```sh
+gh attestation verify SHA256SUMS --repo {repo} \\
+  --signer-workflow {repo}/.github/workflows/packages.yml \\
+  --source-ref {os.environ["GITHUB_REF"]} \\
+  --source-digest {os.environ["GITHUB_SHA"]}
+```
+
+Each package also has its own attestation. To verify it directly, replace `SHA256SUMS` in the command with the package filename.
+""")
+print(f"""### Check the package
+
+Run this command in the download folder.
 
 ```sh
 LC_ALL=C sha256sum --check --strict --ignore-missing SHA256SUMS
 ```
 
-Continue only if the command succeeds and prints `OK` for the exact filename you downloaded. The packages are unsigned.
+Continue only if the command succeeds and prints `OK` for the exact filename you downloaded. The packages have no native package signatures.
 
 ## Install
 
