@@ -29,15 +29,17 @@ Quit othersky before updating. Use one installation method. For an update, repea
 
 ### Downloads
 
-Use the matching x86-64 asset on glibc 2.39 or newer. Download it and `SHA256SUMS` from the same release into an empty directory. Run `sha256sum --check --ignore-missing SHA256SUMS` there and confirm the selected file reports `OK` before installing it.
+Use the matching x86-64 asset on glibc 2.39 or newer. Download it and `SHA256SUMS` from the same release into an empty directory. Run `LC_ALL=C sha256sum --check --strict --ignore-missing SHA256SUMS` there. Stop unless the command succeeds and reports `OK` for the exact filename you downloaded.
 
-- **Ubuntu or Debian** — `sudo apt install ./othersky_*.deb`
-- **Fedora** — `sudo dnf install ./othersky-*.rpm`
-- **Arch** — `sudo pacman -U ./othersky-*.pkg.tar.zst`
+Use the exact filename you verified in the install command. These examples are for 0.1.0. For another version, use its release page.
+
+- **Ubuntu or Debian** — `sudo apt install ./othersky_0.1.0-1_amd64.deb`
+- **Fedora** — `sudo dnf install ./othersky-0.1.0-1.x86_64.rpm`
+- **Arch** — `sudo pacman -U ./othersky-0.1.0-1-x86_64.pkg.tar.zst`
 
 The package manager resolves dependencies. If it reports a conflict, stop and explain it.
 
-For a per-user install on a compatible desktop, extract `othersky-*-linux-x86_64.tar.gz`, enter the extracted directory and run `./install.py` without sudo. This needs Python 3, Vulkan, X11 and Wayland client libraries, libxkbcommon and its X11 extension, Opus, PipeWire, PulseAudio client libraries and tools (`pacat`, `pactl`), `xdg-open` and `setsid`. Install `espeak-ng` for spoken replies. Check `ldd ./othersky` for missing libraries. Also check for `libvulkan.so.1` and, on X11 or GNOME, `libxkbcommon-x11.so.0` with `ldconfig -p`. The app loads those at runtime. No Rust toolchain is needed for downloads.
+For a per-user install on a compatible desktop, extract the verified archive (`othersky-0.1.0-linux-x86_64.tar.gz` for 0.1.0), enter the extracted directory and run `./install.py` without sudo. This needs Python 3, Vulkan, X11 and Wayland client libraries, libxkbcommon and its X11 extension, Opus, PipeWire, PulseAudio client libraries and tools (`pacat`, `pactl`), `xdg-open` and `setsid`. Install `espeak-ng` for spoken replies. Check `ldd ./othersky` for missing libraries. Also check for `libvulkan.so.1` and, on X11 or GNOME, `libxkbcommon-x11.so.0` with `ldconfig -p`. The app loads those at runtime. No Rust toolchain is needed for downloads.
 
 ### From source
 

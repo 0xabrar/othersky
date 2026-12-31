@@ -39,7 +39,10 @@ jobs:
           fi
       - name: Check the Ubuntu install
         run: |
-          sudo apt-get install -y ./target/packages/*/*.deb
+          deb=(./target/packages/*/othersky_*.deb)
+          test "${#deb[@]}" -eq 1
+          test -f "${deb[0]}"
+          sudo apt-get install -y "${deb[0]}"
           desktop-file-validate /usr/share/applications/org.othersky.Othersky.desktop
           cmp /usr/bin/othersky target/release/othersky
           sudo apt-get remove -y othersky
@@ -66,8 +69,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd "packages/${GITHUB_REF_NAME#v}"
-          sha256sum -c SHA256SUMS
+          sha256sum --check --strict SHA256SUMS
           flags=()
           if [[ "${GITHUB_REF_NAME%%+*}" == *-* ]]; then flags+=(--prerelease); fi
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
-            --verify-tag --draft "${flags[@]}" --generate-notes SHA256SUMS othersky*
+            --verify-tag --draft "${flags[@]}" --generate-notes --notes-file INSTALL.md SHA256SUMS othersky*

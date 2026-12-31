@@ -29,6 +29,7 @@ folder="othersky-$VERSION-linux-x86_64"
 tar -czf "$out/$folder.tar.gz" --transform="s,^target/release/,,;s,^target/,,;s,^,$folder/," \
     "$binary" target/DEPENDENCIES.txt install.py org.othersky.Othersky.desktop assets/othersky.png \
     LICENSE THIRD_PARTY.md assets/*-OFL.txt crates/shortcuts/src/xx-hotkey-v1.xml
+notes=$PWD/packaging/release-notes.py
 cd "$out"
 # nFPM uses ~ for prereleases. Use upload-safe filenames before hashing.
 for asset in *'~'*.deb *'~'*.rpm; do
@@ -36,3 +37,4 @@ for asset in *'~'*.deb *'~'*.rpm; do
     mv -- "$asset" "${asset//\~/-}"
 done
 sha256sum -- *.deb *.rpm *.pkg.tar.zst *.tar.gz > SHA256SUMS
+python3 "$notes" SHA256SUMS > INSTALL.md

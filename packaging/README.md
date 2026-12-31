@@ -13,7 +13,11 @@ packaging/package.sh
 
 Each directory under `target/packages/` contains a Debian package, an RPM, an Arch package, a per-user archive and `SHA256SUMS`. The native packages use the system package manager. The archive includes the same executable and the per-user installer.
 
+Packaging generates `INSTALL.md` from the filenames and hashes in `SHA256SUMS`. The draft uses it for the install commands and checksums. To preview this text without rebuilding, run `python3 packaging/release-notes.py target/packages/0.1.0/SHA256SUMS` with the version you want.
+
 ## Before publishing
+
+Check that the filenames in the [README](../README.md#download-a-release) and [agent guide](../docs/agent-install.md#downloads) match the packages for this version.
 
 1. Run `sha256sum -c SHA256SUMS` from the version directory.
 2. Test each [installation method](../README.md#download-a-release) on a clean virtual desktop. Check that app search finds **Othersky**, the icon appears, `command -v othersky` points to the expected location and `othersky --demo` opens. Check that the archive installs without Cargo.

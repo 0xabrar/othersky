@@ -45,9 +45,9 @@ On x86-64 Linux with glibc 2.39 or newer, check [GitHub Releases](https://github
 
 | Distribution | Download | Install from the download folder |
 | --- | --- | --- |
-| Ubuntu, Debian | `.deb` | `sudo apt install ./othersky_*.deb` |
-| Fedora | `.rpm` | `sudo dnf install ./othersky-*.rpm` |
-| Arch Linux | `.pkg.tar.zst` | `sudo pacman -U ./othersky-*.pkg.tar.zst` |
+| Ubuntu, Debian | `.deb` | `sudo apt install ./othersky_0.1.0-1_amd64.deb` |
+| Fedora | `.rpm` | `sudo dnf install ./othersky-0.1.0-1.x86_64.rpm` |
+| Arch Linux | `.pkg.tar.zst` | `sudo pacman -U ./othersky-0.1.0-1-x86_64.pkg.tar.zst` |
 
 For a per-user install, extract the **Linux x86-64** `.tar.gz` and run `./install.py` inside. It uses the included binary and needs [runtime libraries](docs/agent-install.md#downloads). GitHub's **Source code** archives require a build.
 
