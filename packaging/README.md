@@ -15,13 +15,13 @@ packaging/package.sh
 
 Each directory under `target/packages/` contains a Debian package, an RPM, an Arch package, a per-user archive and `SHA256SUMS`. The native packages use the system package manager. The archive includes the same executable and the per-user installer.
 
-Packaging generates `INSTALL.md` from the filenames and hashes in `SHA256SUMS`. The draft uses it for the install commands and checksums. To preview this text without rebuilding, run `python3 packaging/release-notes.py target/packages/0.1.0/SHA256SUMS` with the version you want.
+Packaging generates `INSTALL.md` from the filenames and hashes in `SHA256SUMS`. The draft uses it for the install commands and checksums. To preview this text without rebuilding, run `python3 packaging/release-notes.py target/packages/0.1.0/SHA256SUMS` with the version you want. Only the tag build includes verification instructions for the attestation.
 
 ## Before publishing
 
 Check that the filenames in the [README](../README.md#download-a-release) and [agent guide](../docs/agent-install.md#downloads) match the packages for this version.
 
-1. Run the `gh attestation verify` command in the draft, then `sha256sum -c SHA256SUMS` from the version directory.
+1. Run the `gh attestation verify` command from the tag build's `INSTALL.md`, then `sha256sum -c SHA256SUMS` from the version directory.
 2. Test each [installation method](../README.md#download-a-release) on a clean virtual desktop. Check that app search finds **Othersky**, the icon appears, `command -v othersky` points to the expected location and `othersky --demo` opens. Check that the archive installs without Cargo.
 3. Install over a previous version and check that settings survive. Remove the app and check that the launcher and command disappear.
 4. When changing the toolchain or dependencies, check the ELF library requirements against all three dependency lists in [nfpm.yaml](nfpm.yaml). Keep the release notes clear about the CPU and glibc requirements.

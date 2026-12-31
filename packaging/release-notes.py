@@ -29,7 +29,7 @@ if os.getenv("GITHUB_EVENT_NAME") == "push" and os.getenv("GITHUB_REF_TYPE") == 
     repo = os.environ["GITHUB_REPOSITORY"]
     print(f"""### GitHub build attestation
 
-To verify that GitHub Actions built these files from [this commit](https://github.com/{repo}/commit/{os.environ["GITHUB_SHA"]}), use the [GitHub CLI](https://cli.github.com/) in that folder.
+GitHub Actions signed a build attestation for the four packages and `SHA256SUMS`. To check that the manifest came from [this commit](https://github.com/{repo}/commit/{os.environ["GITHUB_SHA"]}), sign in to [GitHub CLI](https://cli.github.com/) 2.68.0 or newer and run this command in the download folder.
 
 ```sh
 gh attestation verify SHA256SUMS --repo {repo} \\
@@ -38,7 +38,7 @@ gh attestation verify SHA256SUMS --repo {repo} \\
   --source-digest {os.environ["GITHUB_SHA"]}
 ```
 
-Each package also has its own attestation. To verify it directly, replace `SHA256SUMS` in the command with the package filename.
+If verification fails, stop. To check a package directly, replace `SHA256SUMS` in the command with its filename.
 """)
 print(f"""### Check the package
 
